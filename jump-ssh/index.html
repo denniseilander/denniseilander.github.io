@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump SSH: every server, one keystroke away</title>
+<meta name="description" content="A native Mac app and CLI on top of your OpenSSH config. Find, manage and open SSH connections, tunnels included. Delete it, and ssh still works.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Jump SSH: every server, one keystroke away">
+<meta property="og:description" content="A native Mac app and CLI on top of your OpenSSH config. Delete it, and ssh still works.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://denniseilander.github.io/jump-ssh/">
+<meta property="og:image" content="https://denniseilander.github.io/jump-ssh/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<style>
+:root{
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+--bg:#FFFFFF;--band:#F5F6F8;--card:#F5F6F8;--raised:#FFFFFF;--line:#E2E4E9;--line-strong:#C9CCD3;
+--text:#1B1C1F;--muted:#55585F;--faint:#686B72;--chip:rgba(27,28,31,.07);
+--accent:#0A64D8;--link:#0A64D8;--fill:#0A64D8;
+--acc:#C4821A;--prod:#D9534F;
+--term:#17181B;--term-line:#17181B;
+--shadow:0 0 0 1px rgba(16,20,30,.10),0 1px 2px rgba(16,20,30,.06),0 14px 36px rgba(16,20,30,.10),0 40px 90px rgba(16,20,30,.10);
+color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{
+--bg:#161618;--band:#1B1B1E;--card:#1E1E21;--raised:#232327;--line:#2E2F34;--line-strong:#45464D;
+--text:#F2F2F4;--muted:#A9ABB3;--faint:#8E9099;--chip:rgba(255,255,255,.10);
+--accent:#0A84FF;--link:#409CFF;--fill:#0A6BE6;
+--acc:#E3A03C;--prod:#F0706A;
+--term:#0E0E10;--term-line:#2E2F34;
+--shadow:0 0 0 1px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;container-type:inline-size}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+img{display:block;width:100%;height:auto}
+p code,li code,figcaption code{font-family:var(--mono);font-size:.88em;background:var(--chip);border-radius:5px;padding:.12em .38em;white-space:nowrap}
+kbd{font-family:var(--sans);font-size:.88em;padding:.1em .45em;border-radius:5px;border:1px solid var(--line-strong);background:var(--raised);color:var(--text);white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding-left:clamp(20px,5cqi,40px);padding-right:clamp(20px,5cqi,40px)}
+.section{padding-top:clamp(64px,9cqi,112px);padding-bottom:clamp(64px,9cqi,112px)}
+.band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(38px,6.2cqi,68px);line-height:1.04;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+h2{margin:0;font-size:clamp(28px,3.8cqi,40px);line-height:1.1;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+h3{margin:0;font-size:17px;line-height:1.4;font-weight:600}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-size:16px;font-weight:600}
+.btn:hover{text-decoration:none;filter:brightness(.93)}
+.btn-primary{background:var(--fill);color:#FFFFFF}
+.btn-secondary{background:var(--raised);border:1px solid var(--line-strong);color:var(--text)}
+.shot{border-radius:1.8%/2.86%;overflow:hidden;box-shadow:var(--shadow)}
+.term{border-radius:12px;overflow:hidden;background:var(--term);border:1px solid var(--term-line)}
+.term-head{padding:11px 20px;border-bottom:1px solid #2A2B30;font-family:var(--mono);font-size:12.5px;color:#A9ADB8}
+.term-body{overflow-x:auto}
+.term-body>div{min-width:max-content;padding:18px 20px;font-family:var(--mono);font-size:13.5px;line-height:1.75;white-space:pre;color:#E6E7EB}
+.k{color:#A9ADB8}.c{color:#6CB2FF}.p{color:#8B8E97}.ok{color:#6BD08A}.warn{color:#F2B55C}.err{color:#F0706A}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px}
+.check{display:flex;align-items:flex-start;gap:14px}
+.check svg{flex:none;margin-top:2px;color:var(--link)}
+.features{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
+.features li{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.features svg{margin-bottom:10px;color:var(--link)}
+.features p{margin:0;font-size:16px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:clamp(40px,4.4cqi,56px) 32px}
+.gallery figure{margin:0;display:flex;flex-direction:column;gap:18px}
+.gallery figcaption{display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:1.5;color:var(--muted)}
+.gallery strong{font-weight:600;color:var(--text)}
+.copy{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:44px;padding:0 8px;border:0;background:transparent;cursor:pointer;font-family:inherit}
+.copy span{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:7px;background:#33353B;color:#F2F3F5;font-size:13px;font-weight:600}
+.copy:hover span{background:#45474E}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap" style="padding-top:10px;padding-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<a href="./" style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--text)">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="var(--fill)"/><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="7.4" r="2.2" fill="#fff"/></svg>
+<span>Jump SSH</span>
+</a>
+<nav aria-label="Page sections" style="display:flex;align-items:center;gap:clamp(18px,3cqi,30px);font-size:15px">
+<a href="#features" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">Features</a>
+<a href="#install" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">Install</a>
+<a href="https://github.com/denniseilander/jump-ssh" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">GitHub</a>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section aria-labelledby="h-hero" class="wrap" style="padding-top:clamp(40px,6cqi,72px);padding-bottom:clamp(64px,8cqi,104px)">
+<div style="display:flex;flex-direction:column;gap:clamp(20px,2.2cqi,28px);max-width:760px">
+<h1 id="h-hero">Every server, one keystroke away.</h1>
+<p style="margin:0;max-width:34em;font-size:clamp(18px,1.9cqi,21px);line-height:1.5;text-wrap:pretty" class="muted">A native Mac app and CLI on top of your OpenSSH config. Delete it, and <code>ssh</code> still works.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px">
+<a class="btn btn-primary" href="https://github.com/denniseilander/jump-ssh">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"/><path d="M12.2 3.8L3.8 12.2"/></svg></a>
+<a class="btn btn-secondary" href="#install">Install</a>
+</div>
+<p style="margin:0;font-size:14px;color:var(--faint)">Free and open source · MIT licensed · macOS 15</p>
+</div>
+
+<figure style="margin:clamp(40px,5.5cqi,72px) 0 0">
+<div class="shot">
+<picture>
+<source srcset="assets/grid-dark.webp" media="(prefers-color-scheme: dark)">
+<img src="assets/grid-light.webp" width="2000" height="1257" alt="The Jump SSH window. The Northwind Rental client grid sets the roles Gateway, Web, Database and Worker against the Test, Acceptance and Production environments. Empty cells offer Add, and an inspector shows the details of nw-gateway-acc.">
+</picture>
+</div>
+</figure>
+
+<div style="display:flex;justify-content:center;margin-top:28px">
+<div class="term" role="region" aria-label="Example jump command" tabindex="0" style="border-radius:10px;max-width:100%">
+<div class="term-body"><div style="padding:13px 20px;font-size:14px;line-height:1.6"><span class="p">$</span> jump nw gateway acc  <span class="p">→</span>  <span class="dot" style="background:#E3A03C"></span> nw-gateway-acc  <span class="ok">✓ connects directly</span></div></div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="h-ssh" class="band">
+<div class="wrap section" style="display:flex;flex-wrap:wrap;align-items:center;gap:clamp(36px,5cqi,72px)">
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<h2 id="h-ssh">It’s just SSH.</h2>
+<p style="margin:0;text-wrap:pretty" class="muted">Every connection Jump manages is an ordinary <code>Host</code> block in <code>~/.ssh/config.d/jump.conf</code>. Client, role, environment and tags live in one <code># jump:</code> comment above it. OpenSSH ignores the comment and reads the rest as it always has.</p>
+<ul style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:20px">
+<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">No lock-in.</strong> <span class="muted">Uninstall Jump and <code>ssh nw-gateway-acc</code> keeps working, from any terminal, script or editor.</span></div></li>
+<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">No passwords or keys stored.</strong> <span class="muted">Jump points at the identity files you already have. Authentication stays with OpenSSH.</span></div></li>
+<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">Your edits survive.</strong> <span class="muted">Saving a connection keeps your comments and the options Jump doesn’t know, byte for byte.</span></div></li>
+</ul>
+</div>
+<div style="flex:1 1 440px;min-width:0">
+<div class="term">
+<div class="term-head">~/.ssh/config.d/jump.conf</div>
+<div class="term-body" role="region" aria-label="Example OpenSSH config written by Jump" tabindex="0"><div style="color:#F2F3F5"><span class="c"># jump: app=nw client="Northwind Rental" env=acc role=Gateway tags=gateway</span>
+<span class="k">Host</span> nw-gateway-acc
+    <span class="k">HostName</span> gw.acc.northwind.example
+    <span class="k">User</span> deploy
+    <span class="k">IdentityFile</span> ~/.ssh/id_ed25519
+    <span class="k">ForwardAgent</span> yes
+    <span class="k">ServerAliveInterval</span> 30</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;padding:13px 20px;border-top:1px solid #2A2B30;font-size:13px;line-height:1.5;color:#A9ADB8">
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:#6CB2FF"></span><span>Comment: only Jump reads it</span></div>
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:#F2F3F5"></span><span>Everything else: plain OpenSSH</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="features" aria-labelledby="h-features" class="wrap section">
+<h2 id="h-features" style="margin-bottom:clamp(32px,4cqi,48px);max-width:18em">Find the right server. Know it’s the right one.</h2>
+<ul class="features">
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke-dasharray="2 2.4"/></svg>
+<h3>Client grid</h3>
+<p>Roles down the side, environments across the top. An empty cell is the connection you haven’t added yet.</p>
+</li>
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5 5"/><path d="M7.8 10.7l1.9 1.9 3.2-3.5"/></svg>
+<h3>Deterministic search</h3>
+<p><code>jump nw web prod</code> connects only when one host clearly matches, and tells you why it matched.</p>
+</li>
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M7.5 9.6h2.4l4 4.8h2.6"/><path d="M13.6 9.6h2.9"/></svg>
+<h3>Quick Jump</h3>
+<p>A global launcher on <kbd>⌥Space</kbd>. Type a few letters from any app and you’re connected.</p>
+</li>
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/></svg>
+<h3>Tunnels in the menu bar</h3>
+<p>Save port forwards and SOCKS proxies per connection. Start them with one click, see them in the menu bar, and they reconnect on their own.</p>
+</li>
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+<h3>Reachability first</h3>
+<p>Jump checks the host before it connects, so you read “not reachable — VPN off?” instead of watching a silent hang.</p>
+</li>
+<li>
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="16.5" r="2"/><circle cx="12" cy="16.5" r="2"/><circle cx="19.5" cy="16.5" r="2"/><path d="M5.3 12.6c1.3-4 4.7-4 6 0"/><path d="M12.7 12.6c1.3-4 4.7-4 6 0"/></svg>
+<h3>ProxyJump aware</h3>
+<p>Bastions and gateways are carried along when you switch a connection from <span style="white-space:nowrap"><span class="dot" aria-hidden="true" style="background:var(--acc);margin-right:5px"></span>acc</span> to <span style="white-space:nowrap"><span class="dot" aria-hidden="true" style="background:var(--prod);margin-right:5px"></span>prod</span>.</p>
+</li>
+</ul>
+</section>
+
+<section aria-labelledby="h-cli" style="border-top:1px solid var(--line)">
+<div class="wrap section">
+<div style="display:flex;flex-direction:column;gap:16px;margin-bottom:clamp(32px,4cqi,48px)">
+<h2 id="h-cli">One config, two interfaces.</h2>
+<p style="margin:0;max-width:36em;text-wrap:pretty" class="muted">The app and the <code>jump</code> command read the same file and run the same search. What resolves in the window resolves in the terminal.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:stretch;gap:clamp(36px,5cqi,72px)">
+<figure style="flex:1 1 400px;min-width:0;margin:0;display:flex;flex-direction:column;gap:12px">
+<figcaption style="font-size:14px;font-weight:600;color:var(--faint)">In the app</figcaption>
+<div style="position:relative;aspect-ratio:1/1;border-radius:3.8%;overflow:hidden;box-shadow:var(--shadow)">
+<picture>
+<source srcset="assets/grid-dark.webp" media="(prefers-color-scheme: dark)">
+<img src="assets/grid-light.webp" loading="lazy" alt="Detail of the Jump SSH inspector for nw-gateway-acc. Under From the terminal it shows the matching command, jump nw gateway acc, marked Resolves uniquely." style="position:absolute;top:0;right:0;height:135%;width:auto;max-width:none">
+</picture>
+</div>
+</figure>
+<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:14px;font-weight:600;color:var(--faint)">In the terminal</div>
+<div class="term" role="region" aria-label="Example jump commands and their output" tabindex="0" style="flex:1 1 auto">
+<div class="term-body"><div><span class="p">$ </span>jump list nw prod
+<span class="k">Northwind Rental (nw)</span>
+  nw-web-prod       Web       prod  <span class="k">www@10.20.8.21</span>
+  nw-gateway-prod   Gateway   prod  <span class="k">deploy@gw.northwind.example</span>
+  nw-database-prod  Database  prod  <span class="k">deploy@10.20.8.30</span>
+
+<span class="p">$ </span>jump explain nw gateway acc
+Best match: nw-gateway-acc  <span class="k">Northwind Rental / Gateway / Acceptance</span>
+  nw       <span class="k">short code · exact</span>
+  gateway  <span class="k">role · exact</span>
+  acc      <span class="k">env code · exact</span>
+  <span class="ok">✓ connects directly to nw-gateway-acc</span>
+
+<span class="p">$ </span>jump ping nw web acc
+<span class="err">✗</span> nw-web-acc → gw.acc.northwind.example:22 <span class="k">(first hop nw-gateway-acc)</span>
+  <span class="warn">hint: check VPN or firewall rules</span>
+
+<span class="p">$ </span>jump tunnel nw database prod
+<span class="ok">→</span> Postgres  <span class="k">localhost:5433</span>
+  <span class="k">via nw-database-prod · Ctrl-C stops</span></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="h-gallery" class="band">
+<div class="wrap section">
+<h2 id="h-gallery" style="margin-bottom:clamp(32px,4cqi,48px)">A closer look.</h2>
+<div class="gallery">
+<figure>
+<div class="shot"><img src="assets/clients-light.webp" width="2000" height="1257" loading="lazy" alt="The Clients and Projects list: Northwind Rental, Fjord Energy, Internal Tools and Bluebird Studio, each with its short code, type, number of connections, environments and when it was last used."></div>
+<figcaption><strong>Clients &amp; Projects</strong><span>Every client and internal project, with its short code and the environments it runs in.</span></figcaption>
+</figure>
+<figure>
+<div class="shot"><img src="assets/tunnels-light.webp" width="2000" height="1257" loading="lazy" alt="The Tunnels page: port forwards and SOCKS proxies grouped by client and connection, such as Postgres on localhost:5433 via nw-database-prod, each with a Start button."></div>
+<figcaption><strong>Tunnels</strong><span>Port forwards and SOCKS proxies, grouped by client. Stored on your Mac only and bound to 127.0.0.1.</span></figcaption>
+</figure>
+<figure>
+<div class="shot"><img src="assets/history-light.webp" width="2000" height="1257" loading="lazy" alt="The History view: recent connections grouped by day, each with its client, role, environment and host alias, and a Connect button to open it again."></div>
+<figcaption><strong>History</strong><span>Kept on your Mac for 90 days and never sent anywhere. One click reconnects.</span></figcaption>
+</figure>
+<figure>
+<div class="shot"><img src="assets/tags-light.webp" width="2000" height="1257" loading="lazy" alt="The Tags view: tags such as web, gateway, bastion and database, each with its search aliases, a description and the number of connections that use it."></div>
+<figcaption><strong>Tags</strong><span>Tag names and their aliases are matched by search, so <code>gw</code> finds every gateway.</span></figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="install" aria-labelledby="h-install" class="wrap section">
+<div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+<h2 id="h-install">Build it in about a minute.</h2>
+<p style="margin:0;text-wrap:pretty" class="muted">There’s no signed download yet, so for now you build Jump SSH yourself. Three lines in a terminal, and it takes about a minute.</p>
+<div class="term" style="margin-top:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 0 20px;border-bottom:1px solid #2A2B30">
+<span style="font-family:var(--mono);font-size:12.5px;color:#A9ADB8">Terminal</span>
+<button type="button" class="copy" id="copy"><span aria-live="polite">Copy</span></button>
+</div>
+<div class="term-body" role="region" aria-label="Install commands" tabindex="0"><div id="install-commands" style="color:#F2F3F5">xcode-select --install
+git clone https://github.com/denniseilander/jump-ssh.git &amp;&amp; cd jump-ssh
+make install &amp;&amp; make cli</div></div>
+</div>
+<p style="margin:4px 0 0;font-size:15px;color:var(--faint)">Requires macOS 15. Free, and MIT licensed. Update later with <code>git pull &amp;&amp; make install</code>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
+<a class="btn btn-primary" href="https://github.com/denniseilander/jump-ssh">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"/><path d="M12.2 3.8L3.8 12.2"/></svg></a>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer style="border-top:1px solid var(--line)">
+<div class="wrap" style="padding-top:28px;padding-bottom:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;font-size:15px" >
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px" class="muted">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;color:var(--text)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="var(--fill)"/><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="7.4" r="2.2" fill="#fff"/></svg>
+<span>Jump SSH</span>
+</div>
+<span>Made by Dennis Eilander</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px">
+<a href="https://github.com/denniseilander/jump-ssh" style="display:inline-flex;align-items:center;min-height:44px">GitHub</a>
+<a href="https://github.com/denniseilander/jump-ssh/blob/main/LICENSE" style="display:inline-flex;align-items:center;min-height:44px">MIT License</a>
+</div>
+</div>
+</footer>
+
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var label = this.querySelector('span');
+  var text = document.getElementById('install-commands').textContent;
+  navigator.clipboard.writeText(text).then(function () {
+    label.textContent = 'Copied';
+    setTimeout(function () { label.textContent = 'Copy'; }, 1800);
+  }, function () {
+    label.textContent = 'Select and copy';
+  });
+});
+</script>
+</body>
+</html>
