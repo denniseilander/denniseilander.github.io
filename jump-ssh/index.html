@@ -6,7 +6,7 @@
 <title>Jump SSH: every server, one keystroke away</title>
 <meta name="description" content="A native Mac app and CLI on top of your OpenSSH config. Find, manage and open SSH connections, tunnels included. Delete it, and ssh still works.">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F0F11" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Jump SSH: every server, one keystroke away">
 <meta property="og:description" content="A native Mac app and CLI on top of your OpenSSH config. Delete it, and ssh still works.">
 <meta property="og:type" content="website">
@@ -15,294 +15,624 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <style>
-:root{
---sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+body{margin:0}
+.jb{
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;
 --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
---bg:#FFFFFF;--band:#F5F6F8;--card:#F5F6F8;--raised:#FFFFFF;--line:#E2E4E9;--line-strong:#C9CCD3;
---text:#1B1C1F;--muted:#55585F;--faint:#686B72;--chip:rgba(27,28,31,.07);
+--bg:#FFFFFF;--glass:rgba(255,255,255,.82);--band:#F5F6F8;--card:#F5F6F8;--raised:#FFFFFF;--line:#E2E4E9;--line-strong:#C9CCD3;
+--text:#141518;--muted:#55585F;--faint:#686B72;--chip:rgba(27,28,31,.07);
 --accent:#0A64D8;--link:#0A64D8;--fill:#0A64D8;
---acc:#C4821A;--prod:#D9534F;
---term:#17181B;--term-line:#17181B;
---shadow:0 0 0 1px rgba(16,20,30,.10),0 1px 2px rgba(16,20,30,.06),0 14px 36px rgba(16,20,30,.10),0 40px 90px rgba(16,20,30,.10);
-color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{
---bg:#161618;--band:#1B1B1E;--card:#1E1E21;--raised:#232327;--line:#2E2F34;--line-strong:#45464D;
---text:#F2F2F4;--muted:#A9ABB3;--faint:#8E9099;--chip:rgba(255,255,255,.10);
+--test:#2BA196;--acc:#C4821A;--prod:#D9534F;--ok:#24803A;--warn:#8F5B00;
+--term:#141518;--term-line:#141518;
+--shadow:0 0 0 1px rgba(16,20,30,.10),0 1px 2px rgba(16,20,30,.06),0 14px 36px rgba(16,20,30,.10),0 40px 90px rgba(16,20,30,.12);
+--lift:0 1px 2px rgba(16,20,30,.10),0 18px 44px rgba(16,20,30,.22),0 44px 100px rgba(16,20,30,.20);
+color-scheme:light}
+.jb[data-theme="dark"]{
+--bg:#0F0F11;--glass:rgba(15,15,17,.78);--band:#151517;--card:#19191C;--raised:#222226;--line:#2A2B30;--line-strong:#45464D;
+--text:#F4F4F6;--muted:#A9ABB3;--faint:#8E9099;--chip:rgba(255,255,255,.10);
 --accent:#0A84FF;--link:#409CFF;--fill:#0A6BE6;
---acc:#E3A03C;--prod:#F0706A;
---term:#0E0E10;--term-line:#2E2F34;
---shadow:0 0 0 1px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.5)}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;container-type:inline-size}
-a{color:var(--link);text-decoration:none}
-a:hover{text-decoration:underline}
-a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-img{display:block;width:100%;height:auto}
-p code,li code,figcaption code{font-family:var(--mono);font-size:.88em;background:var(--chip);border-radius:5px;padding:.12em .38em;white-space:nowrap}
-kbd{font-family:var(--sans);font-size:.88em;padding:.1em .45em;border-radius:5px;border:1px solid var(--line-strong);background:var(--raised);color:var(--text);white-space:nowrap}
-.wrap{max-width:1200px;margin:0 auto;padding-left:clamp(20px,5cqi,40px);padding-right:clamp(20px,5cqi,40px)}
-.section{padding-top:clamp(64px,9cqi,112px);padding-bottom:clamp(64px,9cqi,112px)}
-.band{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:clamp(38px,6.2cqi,68px);line-height:1.04;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
-h2{margin:0;font-size:clamp(28px,3.8cqi,40px);line-height:1.1;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
-h3{margin:0;font-size:17px;line-height:1.4;font-weight:600}
-.muted{color:var(--muted)}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-size:16px;font-weight:600}
-.btn:hover{text-decoration:none;filter:brightness(.93)}
-.btn-primary{background:var(--fill);color:#FFFFFF}
-.btn-secondary{background:var(--raised);border:1px solid var(--line-strong);color:var(--text)}
-.shot{border-radius:1.8%/2.86%;overflow:hidden;box-shadow:var(--shadow)}
-.term{border-radius:12px;overflow:hidden;background:var(--term);border:1px solid var(--term-line)}
-.term-head{padding:11px 20px;border-bottom:1px solid #2A2B30;font-family:var(--mono);font-size:12.5px;color:#A9ADB8}
-.term-body{overflow-x:auto}
-.term-body>div{min-width:max-content;padding:18px 20px;font-family:var(--mono);font-size:13.5px;line-height:1.75;white-space:pre;color:#E6E7EB}
-.k{color:#A9ADB8}.c{color:#6CB2FF}.p{color:#8B8E97}.ok{color:#6BD08A}.warn{color:#F2B55C}.err{color:#F0706A}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:1px}
-.check{display:flex;align-items:flex-start;gap:14px}
-.check svg{flex:none;margin-top:2px;color:var(--link)}
-.features{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
-.features li{display:flex;flex-direction:column;gap:6px;padding:24px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.features svg{margin-bottom:10px;color:var(--link)}
-.features p{margin:0;font-size:16px;line-height:1.5;color:var(--muted);text-wrap:pretty}
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:clamp(40px,4.4cqi,56px) 32px}
-.gallery figure{margin:0;display:flex;flex-direction:column;gap:18px}
-.gallery figcaption{display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:1.5;color:var(--muted)}
-.gallery strong{font-weight:600;color:var(--text)}
-.copy{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:44px;padding:0 8px;border:0;background:transparent;cursor:pointer;font-family:inherit}
-.copy span{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:7px;background:#33353B;color:#F2F3F5;font-size:13px;font-weight:600}
-.copy:hover span{background:#45474E}
+--test:#4FC1B4;--acc:#E3A03C;--prod:#F0706A;--ok:#5FCB7A;--warn:#F2B55C;
+--term:#08080A;--term-line:#2A2B30;
+--shadow:0 0 0 1px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.5);
+--lift:0 0 0 1px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.6),0 60px 120px rgba(0,0,0,.5);
+color-scheme:dark}
+@media (prefers-color-scheme:dark){.jb[data-theme="auto"]{
+--bg:#0F0F11;--glass:rgba(15,15,17,.78);--band:#151517;--card:#19191C;--raised:#222226;--line:#2A2B30;--line-strong:#45464D;
+--text:#F4F4F6;--muted:#A9ABB3;--faint:#8E9099;--chip:rgba(255,255,255,.10);
+--accent:#0A84FF;--link:#409CFF;--fill:#0A6BE6;
+--test:#4FC1B4;--acc:#E3A03C;--prod:#F0706A;--ok:#5FCB7A;--warn:#F2B55C;
+--term:#08080A;--term-line:#2A2B30;
+--shadow:0 0 0 1px rgba(255,255,255,.10),0 1px 2px rgba(0,0,0,.4),0 18px 50px rgba(0,0,0,.5);
+--lift:0 0 0 1px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.6),0 60px 120px rgba(0,0,0,.5);
+color-scheme:dark}}
+
+.jb sc-for,.jb sc-if{display:contents}
+.jb .on-light{display:block}
+.jb .on-dark{display:none}
+.jb[data-theme="dark"] .on-light{display:none}
+.jb[data-theme="dark"] .on-dark{display:block}
+@media (prefers-color-scheme:dark){.jb[data-theme="auto"] .on-light{display:none}.jb[data-theme="auto"] .on-dark{display:block}}
+
+.jb a{color:var(--link);text-decoration:none}
+.jb a:hover{text-decoration:underline}
+.jb a.btn{transition:transform .15s ease,filter .15s ease}
+.jb a.btn:hover{text-decoration:none;filter:brightness(.93);transform:translateY(-1px)}
+.jb button{font-family:inherit}
+.jb a:focus-visible,.jb button:focus-visible,.jb [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.jb .cta a:focus-visible,.jb .cta button:focus-visible,.jb .cta [tabindex]:focus-visible{outline-color:#FFFFFF}
+.jb [id]{scroll-margin-top:84px}
+.jb p code,.jb li code,.jb h2 code{font-family:var(--mono);font-size:.88em;background:var(--chip);border-radius:6px;padding:.1em .36em;white-space:nowrap}
+
+.jb .top{position:sticky;top:0;z-index:20;background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
+.jb .nav-links{display:flex}
+@container (max-width:680px){.jb .nav-links{display:none}}
+
+.jb .dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%}
+.jb .d-test{background:var(--test)}
+.jb .d-acc{background:var(--acc)}
+.jb .d-prod{background:var(--prod)}
+.jb .term .d-test{background:#4FC1B4}
+.jb .term .d-acc{background:#E3A03C}
+.jb .term .d-prod{background:#F0706A}
+
+.jb .w{display:inline-block;animation:jb-rise .9s cubic-bezier(.2,.7,.2,1) both}
+.jb .w2{animation-delay:.07s}
+.jb .w3{animation-delay:.14s}
+.jb .w4{animation-delay:.21s}
+.jb .w5{animation-delay:.28s}
+.jb .rv.in{animation:jb-rise .8s cubic-bezier(.2,.7,.2,1) both}
+.jb .rv.d1.in{animation-delay:.08s}
+.jb .rv.d2.in{animation-delay:.16s}
+.jb .legend .dot{animation:jb-pulse 2.4s ease-in-out infinite}
+.jb .legend .d-acc{animation-delay:.4s}
+.jb .legend .d-prod{animation-delay:.8s}
+
+.jb .mq-layer{opacity:.75;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.jb .mq{overflow:hidden;white-space:nowrap;line-height:0}
+.jb .mq-track{display:inline-flex;gap:12px;padding-right:12px;animation:jb-mq 70s linear infinite}
+.jb .mq-track.m2{animation-duration:92s;animation-direction:reverse}
+.jb .mq-track.m3{animation-duration:58s}
+.jb .mq-track.m4{animation-duration:84s;animation-direction:reverse}
+.jb .mq-track.m5{animation-duration:66s}
+.jb .mq-item{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--mono);font-size:13px;line-height:1;color:var(--faint)}
+
+.jb .term-body{font-size:14.5px}
+@container (max-width:520px){.jb .term-body{font-size:12px}}
+.jb .term .ln{display:flex;align-items:center;gap:10px;min-height:1.8em}
+.jb .term .pr{flex:none;color:#8B8E97}
+.jb .term .cm,.jb .term .dim{color:#8B8E97}
+.jb .term .soft{color:#A9ADB8}
+.jb .term .ok{color:#6BD08A}
+.jb .term .warn{color:#F2B55C}
+.jb .term .err{color:#F3938C}
+.jb .scenes{display:grid}
+.jb .sc{grid-area:1 / 1;display:flex;flex-direction:column;animation:jb-scene 21s linear infinite}
+.jb .sc.s2,.jb .sc.s3{opacity:0}
+.jb .ty{flex:none;display:inline-block;overflow:hidden;white-space:nowrap;max-width:30ch;animation:jb-type 21s steps(30,end) infinite}
+.jb .caret{flex:none;display:inline-block;width:.55em;height:1.15em;margin-left:-7px;background:#E6E7EB;animation:jb-blink 1s steps(1,end) infinite}
+.jb .sc .o1{animation:jb-o1 21s linear infinite}
+.jb .sc .o2{animation:jb-o2 21s linear infinite}
+.jb .sc .o3{animation:jb-o3 21s linear infinite}
+.jb .sc.s2,.jb .sc.s2 .ty,.jb .sc.s2 .o1,.jb .sc.s2 .o2,.jb .sc.s2 .o3{animation-delay:-14s}
+.jb .sc.s3,.jb .sc.s3 .ty,.jb .sc.s3 .o1,.jb .sc.s3 .o2,.jb .sc.s3 .o3{animation-delay:-7s}
+
+.jb .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px}
+.jb .tab{position:relative;overflow:hidden;flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.jb .tab:hover{color:var(--text)}
+.jb .tab[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.jb .tab .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left center}
+.jb .tabs.auto .tab[aria-pressed="true"] .bar{animation:jb-bar 5s linear both}
+.jb .shots{display:grid}
+.jb .shot{grid-area:1 / 1;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+.jb .shot.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+.jb .shot img,.jb img.shot{width:100%;height:auto}
+.jb .cap{display:none}
+.jb .cap.on{display:block}
+
+.jb .bento{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;list-style:none;margin:0;padding:0}
+@container (min-width:720px){.jb .bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:1040px){.jb .bento{grid-template-columns:repeat(3,minmax(0,1fr))}.jb .bento .span2{grid-column:span 2}}
+.jb .cell{box-sizing:border-box;height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-family:var(--mono);font-size:11.5px;line-height:28px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jb .cell.head{border-color:transparent;background:transparent;padding:0 2px;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--text)}
+.jb .cell.empty{border-style:dashed;border-color:var(--line-strong);background:transparent;text-align:center;color:var(--faint)}
+.jb .cell.next{border-color:var(--accent);color:var(--link);animation:jb-pulse 2.4s ease-in-out infinite}
+.jb .key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:46px;height:42px;padding:0 13px;border-radius:9px;border:1px solid var(--line-strong);background:var(--raised);box-shadow:0 3px 0 var(--line-strong);font-size:15px;font-weight:600;color:var(--text);animation:jb-press 4s ease-in-out infinite}
+.jb .pop{animation:jb-pop 4s ease-in-out infinite}
+.jb .ring{position:absolute;top:10px;right:10px;bottom:10px;left:10px;border-radius:50%;border:1.5px solid var(--acc);animation:jb-ring 2.4s ease-out infinite}
+.jb .ring.r2{animation-delay:1.2s}
+.jb .hop{position:absolute;top:3px;left:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent);animation:jb-hop 3s ease-in-out infinite}
+.jb .tchip{display:inline-flex;align-items:center;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:500;color:var(--muted);animation:jb-chip 6s linear infinite}
+.jb .tchip:nth-child(2){animation-delay:1s}
+.jb .tchip:nth-child(3){animation-delay:2s}
+.jb .tchip:nth-child(4){animation-delay:3s}
+.jb .tchip:nth-child(5){animation-delay:4s}
+.jb .tchip:nth-child(6){animation-delay:5s}
+.jb .stat{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.jb .stat.s-ok{color:var(--ok)}
+.jb .stat.s-warn{color:var(--warn)}
+.jb .cmd{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:8px;background:var(--term);font-family:var(--mono);font-size:13px;color:#E6E7EB;white-space:nowrap}
+
+.jb .seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--chip)}
+.jb .seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
+.jb .seg button[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 0 1px var(--line)}
+.jb .sshbox .meta-line{transition:opacity .35s ease}
+.jb .sshbox .only-plain{display:none}
+.jb .sshbox.plain .only-plain{display:flex}
+.jb .sshbox.plain .only-jump{display:none}
+.jb .sshbox.plain .meta-line{opacity:.42}
+.jb .copy:hover span{filter:brightness(1.25)}
+
+@keyframes jb-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes jb-mq{to{transform:translateX(-50%)}}
+@keyframes jb-type{0%,2%{max-width:0}12%,100%{max-width:30ch}}
+@keyframes jb-scene{0%{opacity:0}1%,31%{opacity:1}33.3%,100%{opacity:0}}
+@keyframes jb-o1{0%,9.6%{opacity:0}10.4%,100%{opacity:1}}
+@keyframes jb-o2{0%,12.3%{opacity:0}13.1%,100%{opacity:1}}
+@keyframes jb-o3{0%,15.6%{opacity:0}16.4%,100%{opacity:1}}
+@keyframes jb-blink{50%{opacity:0}}
+@keyframes jb-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes jb-pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes jb-ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes jb-press{0%,8%,22%,100%{transform:none;box-shadow:0 3px 0 var(--line-strong)}11%,18%{transform:translateY(3px);box-shadow:0 0 0 var(--line-strong)}}
+@keyframes jb-pop{0%,18%{opacity:0;transform:translateY(6px)}26%,86%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes jb-hop{0%{left:0;opacity:0}8%{opacity:1}42%,58%{left:50%}92%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes jb-chip{0%,100%{border-color:var(--line);color:var(--muted)}5%,15%{border-color:var(--accent);color:var(--text)}22%{border-color:var(--line);color:var(--muted)}}
+
+@media (prefers-reduced-motion:reduce){
+.jb .w,.jb .rv.in,.jb .legend .dot,.jb .mq-track,.jb .sc,.jb .ty,.jb .caret,.jb .sc .o1,.jb .sc .o2,.jb .sc .o3,.jb .cell.next,.jb .key,.jb .pop,.jb .ring,.jb .hop,.jb .tchip,.jb .tabs.auto .tab[aria-pressed="true"] .bar{animation:none}
+.jb .sc.s2,.jb .sc.s3,.jb .hop,.jb .ring.r2{display:none}
+.jb a.btn:hover{transform:none}
+}
 </style>
 </head>
 <body>
+<div class="jb" data-theme="auto" style="container-type: inline-size; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased">
 
-<header>
-<div class="wrap" style="padding-top:10px;padding-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-<a href="./" style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--text)">
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="var(--fill)"/><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="7.4" r="2.2" fill="#fff"/></svg>
+<header class="top">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 8px clamp(20px, 5cqi, 40px); display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" style="fill: var(--fill)"></rect><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="17.6" cy="7.4" r="2.2" fill="#FFFFFF"></circle></svg>
 <span>Jump SSH</span>
-</a>
-<nav aria-label="Page sections" style="display:flex;align-items:center;gap:clamp(18px,3cqi,30px);font-size:15px">
-<a href="#features" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">Features</a>
-<a href="#install" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">Install</a>
-<a href="https://github.com/denniseilander/jump-ssh" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">GitHub</a>
+</div>
+<div style="display: flex; align-items: center; gap: clamp(16px, 2.6cqi, 28px)">
+<nav class="nav-links" aria-label="Page sections" style="align-items: center; gap: clamp(16px, 2.6cqi, 28px); font-size: 15px">
+<a href="#app" style="display: inline-flex; align-items: center; min-height: 44px; color: var(--muted)">The app</a>
+<a href="#features" style="display: inline-flex; align-items: center; min-height: 44px; color: var(--muted)">Features</a>
+<a href="#ssh" style="display: inline-flex; align-items: center; min-height: 44px; color: var(--muted)">Just SSH</a>
+<a href="#cli" style="display: inline-flex; align-items: center; min-height: 44px; color: var(--muted)">CLI</a>
 </nav>
+<a class="btn" href="#install" style="display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--fill); color: #FFFFFF; font-size: 15px; font-weight: 600">Install</a>
+</div>
 </div>
 </header>
 
 <main>
 
-<section aria-labelledby="h-hero" class="wrap" style="padding-top:clamp(40px,6cqi,72px);padding-bottom:clamp(64px,8cqi,104px)">
-<div style="display:flex;flex-direction:column;gap:clamp(20px,2.2cqi,28px);max-width:760px">
-<h1 id="h-hero">Every server, one keystroke away.</h1>
-<p style="margin:0;max-width:34em;font-size:clamp(18px,1.9cqi,21px);line-height:1.5;text-wrap:pretty" class="muted">A native Mac app and CLI on top of your OpenSSH config. Delete it, and <code>ssh</code> still works.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px">
-<a class="btn btn-primary" href="https://github.com/denniseilander/jump-ssh">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"/><path d="M12.2 3.8L3.8 12.2"/></svg></a>
-<a class="btn btn-secondary" href="#install">Install</a>
-</div>
-<p style="margin:0;font-size:14px;color:var(--faint)">Free and open source · MIT licensed · macOS 15</p>
+<section aria-labelledby="hb-hero" style="padding: clamp(48px, 7cqi, 88px) 0 clamp(64px, 7.5cqi, 96px)">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 5cqi, 40px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(20px, 2.2cqi, 28px)">
+
+<p class="legend" style="margin: 0; display: inline-flex; align-items: center; gap: 16px; min-height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--muted)">
+<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" class="dot d-test"></span><span>test</span></span>
+<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" class="dot d-acc"></span><span>acc</span></span>
+<span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" class="dot d-prod"></span><span>prod</span></span>
+</p>
+
+<h1 id="hb-hero" aria-label="Every server, one keystroke away." style="margin: 0; font-size: clamp(44px, 8cqi, 96px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 700">
+<span aria-hidden="true" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.24em"><span class="w">Every</span><span class="w w2">server,</span></span>
+<span aria-hidden="true" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.24em"><span class="w w3">one</span><span class="w w4" style="color: var(--link)">keystroke</span><span class="w w5">away.</span></span>
+</h1>
+
+<p style="margin: 0; max-width: 36em; font-size: clamp(18px, 1.8cqi, 22px); line-height: 1.5; color: var(--muted); text-wrap: pretty">A native Mac app and CLI on top of your OpenSSH config. Delete it, and <code>ssh</code> still works.</p>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px">
+<a class="btn" href="https://github.com/denniseilander/jump-ssh" style="display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 52px; padding: 0 26px; border-radius: 12px; background: var(--fill); color: #FFFFFF; font-size: 17px; font-weight: 600">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"></path><path d="M12.2 3.8L3.8 12.2"></path></svg></a>
+<a class="btn" href="#install" style="display: inline-flex; align-items: center; box-sizing: border-box; min-height: 52px; padding: 0 26px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line-strong); color: var(--text); font-size: 17px; font-weight: 600">Install</a>
 </div>
 
-<figure style="margin:clamp(40px,5.5cqi,72px) 0 0">
-<div class="shot">
-<picture>
-<source srcset="assets/grid-dark.webp" media="(prefers-color-scheme: dark)">
-<img src="assets/grid-light.webp" width="2000" height="1257" alt="The Jump SSH window. The Northwind Rental client grid sets the roles Gateway, Web, Database and Worker against the Test, Acceptance and Production environments. Empty cells offer Add, and an inspector shows the details of nw-gateway-acc.">
-</picture>
+<p style="margin: 0; font-size: 14px; color: var(--faint)">Free and open source · MIT licensed · macOS 15</p>
 </div>
-</figure>
 
-<div style="display:flex;justify-content:center;margin-top:28px">
-<div class="term" role="region" aria-label="Example jump command" tabindex="0" style="border-radius:10px;max-width:100%">
-<div class="term-body"><div style="padding:13px 20px;font-size:14px;line-height:1.6"><span class="p">$</span> jump nw gateway acc  <span class="p">→</span>  <span class="dot" style="background:#E3A03C"></span> nw-gateway-acc  <span class="ok">✓ connects directly</span></div></div>
+<div style="position: relative; overflow: hidden; margin-top: clamp(44px, 5.6cqi, 72px); padding: 46px 0">
+<div aria-hidden="true" class="mq-layer" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between">
+<div class="mq"><div class="mq-track m1"><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span></div></div>
+<div class="mq"><div class="mq-track m2"><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span></div></div>
+<div class="mq"><div class="mq-track m3"><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span></div></div>
+<div class="mq"><div class="mq-track m4"><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span></div></div>
+<div class="mq"><div class="mq-track m5"><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-api-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-ci-prod</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-web-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>nw-gateway-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>fe-hub-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-web-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>ops-bastion-prod</span></span><span class="mq-item"><span class="dot d-test"></span><span>bs-web-test</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-gateway-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>fe-hub-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>nw-database-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-worker-acc</span></span><span class="mq-item"><span class="dot d-prod"></span><span>bs-web-prod</span></span><span class="mq-item"><span class="dot d-acc"></span><span>nw-gateway-acc</span></span></div></div>
+
+</div>
+
+<div class="term" style="position: relative; z-index: 1; box-sizing: border-box; width: calc(100% - 40px); max-width: 660px; margin: 0 auto; border-radius: 14px; overflow: hidden; background: var(--term); border: 1px solid var(--term-line); box-shadow: var(--lift)">
+<div style="padding: 10px 18px; border-bottom: 1px solid #26272C; font-family: var(--mono); font-size: 12px; color: #A9ADB8">Terminal</div>
+<div class="term-body" role="img" aria-label="Animated terminal demo in three parts. First, jump nw gateway acc resolves uniquely to nw-gateway-acc and connects. Second, jump nw web finds two matches and opens a picker to choose one. Third, jump nw web acc reports that the host is not reachable and asks whether the VPN is off." style="padding: 18px 22px 20px; font-family: var(--mono); line-height: 1.8; white-space: nowrap; overflow: hidden; color: #E6E7EB">
+<div class="scenes" aria-hidden="true">
+
+<div class="sc s1">
+<div class="ln cm"># one clear match: connect</div>
+<div class="ln"><span class="pr">$</span><span class="ty">jump nw gateway acc</span><span class="caret"></span></div>
+<div class="ln o1"><span class="dot d-acc"></span><span>nw-gateway-acc</span><span class="ok">Resolves uniquely</span></div>
+<div class="ln o2 dim">matched client nw · role gateway · env acc</div>
+<div class="ln o3 ok">Connected to gw.acc.northwind.example</div>
+</div>
+
+<div class="sc s2">
+<div class="ln cm"># two matches: you pick</div>
+<div class="ln"><span class="pr">$</span><span class="ty">jump nw web</span><span class="caret"></span></div>
+<div class="ln o1"><span class="pr" style="color: #409CFF">›</span><span class="dot d-acc"></span><span>nw-web-acc</span><span class="soft">Northwind Rental / Web / Acceptance</span></div>
+<div class="ln o2"><span class="pr" style="visibility: hidden">›</span><span class="dot d-prod"></span><span>nw-web-prod</span><span class="soft">Northwind Rental / Web / Production</span></div>
+<div class="ln o3 dim">↑↓ move · ↩ connect · esc quit · 2 results</div>
+</div>
+
+<div class="sc s3">
+<div class="ln cm"># host down: say so</div>
+<div class="ln"><span class="pr">$</span><span class="ty">jump nw web acc</span><span class="caret"></span></div>
+<div class="ln o1"><span class="dot d-acc"></span><span>nw-web-acc</span><span class="ok">Resolves uniquely</span></div>
+<div class="ln o2 dim">via nw-gateway-acc · checking…</div>
+<div class="ln o3 warn">not reachable — VPN off?</div>
+</div>
+
+</div>
+</div>
 </div>
 </div>
 </section>
 
-<section aria-labelledby="h-ssh" class="band">
-<div class="wrap section" style="display:flex;flex-wrap:wrap;align-items:center;gap:clamp(36px,5cqi,72px)">
-<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px">
-<h2 id="h-ssh">It’s just SSH.</h2>
-<p style="margin:0;text-wrap:pretty" class="muted">Every connection Jump manages is an ordinary <code>Host</code> block in <code>~/.ssh/config.d/jump.conf</code>. Client, role, environment and tags live in one <code># jump:</code> comment above it. OpenSSH ignores the comment and reads the rest as it always has.</p>
-<ul style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:20px">
-<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">No lock-in.</strong> <span class="muted">Uninstall Jump and <code>ssh nw-gateway-acc</code> keeps working, from any terminal, script or editor.</span></div></li>
-<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">No passwords or keys stored.</strong> <span class="muted">Jump points at the identity files you already have. Authentication stays with OpenSSH.</span></div></li>
-<li class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="9"/><path d="M7 11.3l2.7 2.7 5.3-5.6"/></svg><div><strong style="font-weight:600">Your edits survive.</strong> <span class="muted">Saving a connection keeps your comments and the options Jump doesn’t know, byte for byte.</span></div></li>
+<section aria-labelledby="hb-before" style="border-top: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px)">
+<div class="rv" style="display: flex; flex-direction: column; gap: 20px; margin-bottom: clamp(40px, 4.4cqi, 56px)">
+<h2 id="hb-before" style="margin: 0; max-width: 17em; font-size: clamp(30px, 4.6cqi, 52px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">Was it nw-web-prd, or northwind-web-prod?</h2>
+<p style="margin: 0; max-width: 38em; font-size: clamp(17px, 1.6cqi, 19px); color: var(--muted); text-wrap: pretty">A hundred hosts in, your SSH config is a file you grep. Jump gives it a shape: client, role, environment, tag. Type the parts you remember and it finds the one host that fits.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px">
+<div class="rv" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 600; color: var(--faint)">Before</div>
+<div class="term" role="region" aria-label="Guessing host aliases with plain ssh" tabindex="0" style="flex: 1 1 auto; overflow-x: auto; border-radius: 14px; background: var(--term); border: 1px solid var(--term-line)">
+<div class="term-body" style="min-width: max-content; padding: 20px 22px; font-family: var(--mono); line-height: 1.8; white-space: nowrap; color: #E6E7EB">
+<div class="ln"><span class="pr">$</span><span>ssh nw-web-prd</span></div>
+<div class="ln err">ssh: Could not resolve hostname nw-web-prd</div>
+<div class="ln"><span class="pr">$</span><span>ssh northwind-web-prod</span></div>
+<div class="ln err">ssh: Could not resolve hostname northwind-web-prod</div>
+<div class="ln"><span class="pr">$</span><span>grep -i "host nw" ~/.ssh/config</span></div>
+</div>
+</div>
+</div>
+
+<div class="rv d1" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 600; color: var(--link)">With Jump</div>
+<div class="term" role="region" aria-label="Finding the same host with jump" tabindex="0" style="flex: 1 1 auto; overflow-x: auto; border-radius: 14px; background: var(--term); border: 1px solid var(--accent)">
+<div class="term-body" style="min-width: max-content; padding: 20px 22px; font-family: var(--mono); line-height: 1.8; white-space: nowrap; color: #E6E7EB">
+<div class="ln"><span class="pr">$</span><span>jump nw web prod</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-prod"></span><span>nw-web-prod</span><span class="ok">Resolves uniquely</span></div>
+<div class="ln ok">Connected to 10.20.8.21</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="app" aria-labelledby="hb-app" style="background: var(--band); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px)">
+<div class="rv" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 40px; margin-bottom: clamp(28px, 3.4cqi, 40px)">
+<h2 id="hb-app" style="margin: 0; max-width: 14em; font-size: clamp(30px, 4.6cqi, 52px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">A real Mac app, not a web view in a trench coat.</h2>
+<div class="tabs auto" role="group" aria-label="Choose a screenshot" style="max-width: 100%">
+<button type="button" class="tab" aria-pressed="true" data-tab="grid">Client grid<span aria-hidden="true" class="bar"></span></button>
+<button type="button" class="tab" aria-pressed="false" data-tab="clients">Clients<span aria-hidden="true" class="bar"></span></button>
+<button type="button" class="tab" aria-pressed="false" data-tab="history">History<span aria-hidden="true" class="bar"></span></button>
+<button type="button" class="tab" aria-pressed="false" data-tab="tags">Tags<span aria-hidden="true" class="bar"></span></button>
+</div>
+</div>
+
+<div class="rv d1">
+<div class="shots" style="border-radius: 1.8% / 2.86%; overflow: hidden; box-shadow: var(--shadow)">
+<div class="shot on">
+<img class="on-light" src="assets/grid-light.webp" width="2000" height="1257" alt="The Jump SSH window in light mode. The Northwind Rental client grid sets the roles Gateway, Web, Database and Worker against the Test, Acceptance and Production environments. Empty cells offer Add, and an inspector shows the details of nw-gateway-acc.">
+<img class="on-dark" src="assets/grid-dark.webp" width="2000" height="1257" alt="The Jump SSH window in dark mode. The Northwind Rental client grid sets the roles Gateway, Web, Database and Worker against the Test, Acceptance and Production environments. Empty cells offer Add, and an inspector shows the details of nw-gateway-acc.">
+</div>
+<img class="shot " src="assets/clients-light.webp" width="2000" height="1257" alt="The Clients and Projects list: Northwind Rental, Fjord Energy, Internal Tools and Bluebird Studio, each with its short code, type, number of connections, environments and when it was last used." style="display: block">
+<img class="shot " src="assets/history-light.webp" width="2000" height="1257" alt="The History view: recent connections grouped by day, each with its client, role, environment and host alias, and a Connect button to open it again." style="display: block">
+<img class="shot " src="assets/tags-light.webp" width="2000" height="1257" alt="The Tags view: tags such as web, gateway, bastion and database, each with its search aliases, a description and the number of connections that use it." style="display: block">
+</div>
+<div style="margin-top: 24px; min-height: 3.2em; max-width: 44em; font-size: clamp(17px, 1.6cqi, 19px); color: var(--muted)">
+<p class="cap on" style="margin: 0"><strong style="font-weight: 600; color: var(--text)">Client grid.</strong><span> Roles down the side, environments across the top. An empty cell is the connection you haven’t added yet.</span></p>
+<p class="cap " style="margin: 0"><strong style="font-weight: 600; color: var(--text)">Clients &amp; Projects.</strong><span> Every client and internal project, with its short code and the environments it runs in.</span></p>
+<p class="cap " style="margin: 0"><strong style="font-weight: 600; color: var(--text)">History.</strong><span> Kept on your Mac for 90 days and never sent anywhere. One click reconnects.</span></p>
+<p class="cap " style="margin: 0"><strong style="font-weight: 600; color: var(--text)">Tags.</strong><span> Tag names and their aliases are matched by search, so </span><code>gw</code><span> finds every gateway.</span></p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="features" aria-labelledby="hb-features" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px)">
+<h2 id="hb-features" class="rv" style="margin: 0 0 clamp(40px, 4.4cqi, 56px); max-width: 14em; font-size: clamp(30px, 4.6cqi, 52px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">Fast when you know. Careful when you don’t.</h2>
+
+<ul class="bento">
+
+<li class="rv span2" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 24px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-bottom: 1px solid var(--line)">
+<div style="width: 100%; max-width: 560px; display: grid; grid-template-columns: 76px repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="cell head"></div>
+<div class="cell head"><span class="dot d-test" style="margin-right: 6px"></span>test</div>
+<div class="cell head"><span class="dot d-acc" style="margin-right: 6px"></span>acc</div>
+<div class="cell head"><span class="dot d-prod" style="margin-right: 6px"></span>prod</div>
+<div class="cell head">Gateway</div>
+<div class="cell">nw-gateway-test</div>
+<div class="cell">nw-gateway-acc</div>
+<div class="cell">nw-gateway-prod</div>
+<div class="cell head">Web</div>
+<div class="cell empty next">+ Add</div>
+<div class="cell">nw-web-acc</div>
+<div class="cell">nw-web-prod</div>
+<div class="cell head">Database</div>
+<div class="cell empty">+ Add</div>
+<div class="cell empty">+ Add</div>
+<div class="cell">nw-database-prod</div>
+</div>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">Client grid</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">Roles down the side, environments across the top. An empty cell suggests the connection you’re missing.</p>
+</div>
+</li>
+
+<li class="rv d1" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--bg); border-bottom: 1px solid var(--line)">
+<div style="display: flex; gap: 8px"><span class="key">⌥</span><span class="key" style="min-width: 118px">Space</span></div>
+<div class="pop" style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--raised); font-family: var(--mono); font-size: 13px; color: var(--text)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5l3 3"></path></svg><span>nw web prod</span></div>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">Quick Jump</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">A global launcher on ⌥Space. From any app, a few letters and you’re connected.</p>
+</div>
+</li>
+
+<li class="rv" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); border-bottom: 1px solid var(--line)">
+<div style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><span class="ring"></span><span class="ring r2"></span><span style="position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--acc)"></span></div>
+<div class="stat s-warn">not reachable — VPN off?</div>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">Reachability first</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">Jump checks the host before it connects, so you get an answer instead of a silent hang.</p>
+</div>
+</li>
+
+<li class="rv d1 span2" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); border-bottom: 1px solid var(--line)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px"><span class="cmd">jump nw web</span><span style="color: var(--faint)">→</span><span class="stat s-warn">2 matches · you pick</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px"><span class="cmd">jump nw web prod</span><span style="color: var(--faint)">→</span><span class="stat s-ok">1 match · connects</span></div>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">Deterministic search</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">Jump connects straight away only on one clear match. Two or more open a picker, so no fuzzy guess ever lands you on production.</p>
+</div>
+</li>
+
+<li class="rv span2" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 10px; background: var(--bg); border-bottom: 1px solid var(--line)">
+<span class="tchip">Download file</span><span class="tchip">Download folder</span><span class="tchip">Upload file</span><span class="tchip">Follow log</span><span class="tchip">Tunnel a port</span><span class="tchip">Run command</span>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">Command templates</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">Download a file, follow a log or tunnel a port, without retyping the flags each time.</p>
+</div>
+</li>
+
+<li class="rv d1" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line)">
+<div aria-hidden="true" style="box-sizing: border-box; min-height: 184px; padding: 20px 32px; display: flex; flex-direction: column; justify-content: center; gap: 12px; background: var(--bg); border-bottom: 1px solid var(--line)">
+<div style="position: relative; height: 16px; margin: 0 8px">
+<span style="position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--line-strong)"></span>
+<span style="position: absolute; left: 0; top: 2px; width: 12px; height: 12px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg)"></span>
+<span style="position: absolute; left: 50%; top: 2px; width: 12px; height: 12px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg)"></span>
+<span style="position: absolute; left: 100%; top: 2px; width: 12px; height: 12px; margin-left: -6px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg)"></span>
+<span class="hop"></span>
+</div>
+<div style="display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--muted)"><span>you</span><span>gateway</span><span>web</span></div>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em">ProxyJump aware</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); text-wrap: pretty">Bastions and gateways are carried along when you switch a connection to another environment.</p>
+</div>
+</li>
+
+</ul>
+</section>
+
+<section id="ssh" aria-labelledby="hb-ssh" style="background: var(--band); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 5.6cqi, 72px)">
+
+<div class="rv" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 id="hb-ssh" style="margin: 0; font-size: clamp(30px, 4.6cqi, 52px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">It’s just SSH. Delete Jump and nothing breaks.</h2>
+<p style="margin: 0; color: var(--muted); text-wrap: pretty">Every connection is an ordinary <code>Host</code> block in <code>~/.ssh/config.d/jump.conf</code>. Client, role, environment and tags live in one <code># jump:</code> comment above it. OpenSSH ignores the comment and reads the rest as it always has.</p>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px">
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px; color: var(--link)"><circle cx="11" cy="11" r="9"></circle><path d="M7 11.3l2.7 2.7 5.3-5.6"></path></svg>
+<div style="min-width: 0"><strong style="font-weight: 600">No lock-in.</strong><span style="color: var(--muted)"> Your hosts keep working from any terminal, script or editor.</span></div>
+</li>
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px; color: var(--link)"><circle cx="11" cy="11" r="9"></circle><path d="M7 11.3l2.7 2.7 5.3-5.6"></path></svg>
+<div style="min-width: 0"><strong style="font-weight: 600">No passwords or keys stored.</strong><span style="color: var(--muted)"> Jump points at the identity files you already have.</span></div>
+</li>
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px; color: var(--link)"><circle cx="11" cy="11" r="9"></circle><path d="M7 11.3l2.7 2.7 5.3-5.6"></path></svg>
+<div style="min-width: 0"><strong style="font-weight: 600">Your edits survive.</strong><span style="color: var(--muted)"> Comments and options Jump doesn’t know are kept byte for byte.</span></div>
+</li>
 </ul>
 </div>
-<div style="flex:1 1 440px;min-width:0">
-<div class="term">
-<div class="term-head">~/.ssh/config.d/jump.conf</div>
-<div class="term-body" role="region" aria-label="Example OpenSSH config written by Jump" tabindex="0"><div style="color:#F2F3F5"><span class="c"># jump: app=nw client="Northwind Rental" env=acc role=Gateway tags=gateway</span>
-<span class="k">Host</span> nw-gateway-acc
-    <span class="k">HostName</span> gw.acc.northwind.example
-    <span class="k">User</span> deploy
-    <span class="k">IdentityFile</span> ~/.ssh/id_ed25519
-    <span class="k">ForwardAgent</span> yes
-    <span class="k">ServerAliveInterval</span> 30</div></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px 24px;padding:13px 20px;border-top:1px solid #2A2B30;font-size:13px;line-height:1.5;color:#A9ADB8">
-<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:#6CB2FF"></span><span>Comment: only Jump reads it</span></div>
-<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:14px;height:3px;border-radius:2px;background:#F2F3F5"></span><span>Everything else: plain OpenSSH</span></div>
+
+<div class="rv d1 sshbox" style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<div class="seg" role="group" aria-label="Show the config with or without Jump installed">
+<button type="button" aria-pressed="true" data-mode="jump">With Jump</button>
+<button type="button" aria-pressed="false" data-mode="plain">Jump deleted</button>
+</div>
+<div class="term" style="align-self: stretch; border-radius: 14px; overflow: hidden; background: var(--term); border: 1px solid var(--term-line)">
+<div style="padding: 11px 20px; border-bottom: 1px solid #26272C; font-family: var(--mono); font-size: 12.5px; color: #A9ADB8">~/.ssh/config.d/jump.conf</div>
+<div role="region" aria-label="Example OpenSSH config written by Jump" tabindex="0" style="overflow-x: auto">
+<div style="min-width: max-content; padding: 18px 20px; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; white-space: nowrap; color: #F2F3F5">
+<div class="meta-line" style="color: #6CB2FF"># jump: app=nw client="Northwind Rental" env=acc role=Gateway tags=gateway</div>
+<div><span class="soft">Host</span><span> nw-gateway-acc</span></div>
+<div style="padding-left: 4ch"><span class="soft">HostName</span><span> gw.acc.northwind.example</span></div>
+<div style="padding-left: 4ch"><span class="soft">User</span><span> deploy</span></div>
+<div style="padding-left: 4ch"><span class="soft">Port</span><span> 22</span></div>
+<div style="padding-left: 4ch"><span class="soft">IdentityFile</span><span> ~/.ssh/id_ed25519</span></div>
+<div style="padding-left: 4ch"><span class="soft">ForwardAgent</span><span> yes</span></div>
+<div style="padding-left: 4ch"><span class="soft">ServerAliveInterval</span><span> 30</span></div>
+</div>
+</div>
+<div aria-live="polite" style="padding: 14px 20px 16px; border-top: 1px solid #26272C; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; white-space: nowrap; overflow-x: auto; color: #E6E7EB">
+<div class="ln only-jump"><span class="pr">$</span><span>jump nw gateway acc</span></div>
+<div class="ln only-plain"><span class="pr">$</span><span>ssh nw-gateway-acc</span></div>
+<div class="ln ok">Connected to gw.acc.northwind.example</div>
+<div class="ln only-plain dim"># the comment is just a comment now</div>
 </div>
 </div>
 </div>
+
 </div>
 </section>
 
-<section id="features" aria-labelledby="h-features" class="wrap section">
-<h2 id="h-features" style="margin-bottom:clamp(32px,4cqi,48px);max-width:18em">Find the right server. Know it’s the right one.</h2>
-<ul class="features">
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke-dasharray="2 2.4"/></svg>
-<h3>Client grid</h3>
-<p>Roles down the side, environments across the top. An empty cell is the connection you haven’t added yet.</p>
-</li>
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5 5"/><path d="M7.8 10.7l1.9 1.9 3.2-3.5"/></svg>
-<h3>Deterministic search</h3>
-<p><code>jump nw web prod</code> connects only when one host clearly matches, and tells you why it matched.</p>
-</li>
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M7.5 9.6h2.4l4 4.8h2.6"/><path d="M13.6 9.6h2.9"/></svg>
-<h3>Quick Jump</h3>
-<p>A global launcher on <kbd>⌥Space</kbd>. Type a few letters from any app and you’re connected.</p>
-</li>
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3"/><path d="M20 15H7l3 3"/></svg>
-<h3>Tunnels in the menu bar</h3>
-<p>Save port forwards and SOCKS proxies per connection. Start them with one click, see them in the menu bar, and they reconnect on their own.</p>
-</li>
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-<h3>Reachability first</h3>
-<p>Jump checks the host before it connects, so you read “not reachable — VPN off?” instead of watching a silent hang.</p>
-</li>
-<li>
-<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="16.5" r="2"/><circle cx="12" cy="16.5" r="2"/><circle cx="19.5" cy="16.5" r="2"/><path d="M5.3 12.6c1.3-4 4.7-4 6 0"/><path d="M12.7 12.6c1.3-4 4.7-4 6 0"/></svg>
-<h3>ProxyJump aware</h3>
-<p>Bastions and gateways are carried along when you switch a connection from <span style="white-space:nowrap"><span class="dot" aria-hidden="true" style="background:var(--acc);margin-right:5px"></span>acc</span> to <span style="white-space:nowrap"><span class="dot" aria-hidden="true" style="background:var(--prod);margin-right:5px"></span>prod</span>.</p>
-</li>
+<section id="cli" aria-labelledby="hb-cli" style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 5.6cqi, 72px)">
+
+<div class="rv" style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 id="hb-cli" style="margin: 0; font-size: clamp(30px, 4.6cqi, 52px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance">One config. Two interfaces. Same search.</h2>
+<p style="margin: 0; color: var(--muted); text-wrap: pretty">The <code>jump</code> command reads the same file as the app. What resolves in the window resolves in the terminal.</p>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column">
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line)"><code style="flex: none; min-width: 7.5em; background: transparent; padding: 0; font-size: 15px; color: var(--text)">jump list</code><span style="color: var(--muted)">See everything that matches before you connect.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line)"><code style="flex: none; min-width: 7.5em; background: transparent; padding: 0; font-size: 15px; color: var(--text)">jump explain</code><span style="color: var(--muted)">Why this host, term by term.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line)"><code style="flex: none; min-width: 7.5em; background: transparent; padding: 0; font-size: 15px; color: var(--text)">jump ping</code><span style="color: var(--muted)">Check whether a host is reachable from here.</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"><code style="flex: none; min-width: 7.5em; background: transparent; padding: 0; font-size: 15px; color: var(--text)">jump -</code><span style="color: var(--muted)">Straight back to the last host.</span></li>
 </ul>
+</div>
+
+<div class="rv d1 term" role="region" aria-label="Example jump commands and their output" tabindex="0" style="flex: 1 1 440px; min-width: 0; overflow-x: auto; border-radius: 14px; background: var(--term); border: 1px solid var(--term-line); box-shadow: var(--lift)">
+<div style="min-width: max-content; padding: 22px 24px; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; white-space: nowrap; color: #E6E7EB">
+
+<div class="ln"><span class="pr">$</span><span>jump list nw prod</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-prod"></span><span style="flex: none; min-width: 19ch">nw-gateway-prod</span><span class="soft">deploy@gw.northwind.example</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-prod"></span><span style="flex: none; min-width: 19ch">nw-web-prod</span><span class="soft">www@10.20.8.21</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-prod"></span><span style="flex: none; min-width: 19ch">nw-database-prod</span><span class="soft">deploy@10.20.8.30</span></div>
+
+<div class="ln" style="margin-top: 14px"><span class="pr">$</span><span>jump explain nw gateway acc</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-acc"></span><span>nw-gateway-acc</span></div>
+<div class="ln" style="padding-left: 18px"><span style="flex: none; min-width: 9ch">nw</span><span class="soft">client code · Northwind Rental</span></div>
+<div class="ln" style="padding-left: 18px"><span style="flex: none; min-width: 9ch">gateway</span><span class="soft">role · tag</span></div>
+<div class="ln" style="padding-left: 18px"><span style="flex: none; min-width: 9ch">acc</span><span class="soft">environment · Acceptance</span></div>
+<div class="ln ok" style="padding-left: 18px">Resolves uniquely</div>
+
+<div class="ln" style="margin-top: 14px"><span class="pr">$</span><span>jump ping nw web acc</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-acc"></span><span>nw-web-acc</span><span class="warn">not reachable — VPN off?</span></div>
+
+<div class="ln" style="margin-top: 14px"><span class="pr">$</span><span>jump -</span></div>
+<div class="ln"><span aria-hidden="true" class="dot d-acc"></span><span>Connecting to nw-gateway-acc…</span></div>
+
+</div>
+</div>
+
 </section>
 
-<section aria-labelledby="h-cli" style="border-top:1px solid var(--line)">
-<div class="wrap section">
-<div style="display:flex;flex-direction:column;gap:16px;margin-bottom:clamp(32px,4cqi,48px)">
-<h2 id="h-cli">One config, two interfaces.</h2>
-<p style="margin:0;max-width:36em;text-wrap:pretty" class="muted">The app and the <code>jump</code> command read the same file and run the same search. What resolves in the window resolves in the terminal.</p>
-</div>
-<div style="display:flex;flex-wrap:wrap;align-items:stretch;gap:clamp(36px,5cqi,72px)">
-<figure style="flex:1 1 400px;min-width:0;margin:0;display:flex;flex-direction:column;gap:12px">
-<figcaption style="font-size:14px;font-weight:600;color:var(--faint)">In the app</figcaption>
-<div style="position:relative;aspect-ratio:1/1;border-radius:3.8%;overflow:hidden;box-shadow:var(--shadow)">
-<picture>
-<source srcset="assets/grid-dark.webp" media="(prefers-color-scheme: dark)">
-<img src="assets/grid-light.webp" loading="lazy" alt="Detail of the Jump SSH inspector for nw-gateway-acc. Under From the terminal it shows the matching command, jump nw gateway acc, marked Resolves uniquely." style="position:absolute;top:0;right:0;height:135%;width:auto;max-width:none">
-</picture>
-</div>
-</figure>
-<div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:12px">
-<div style="font-size:14px;font-weight:600;color:var(--faint)">In the terminal</div>
-<div class="term" role="region" aria-label="Example jump commands and their output" tabindex="0" style="flex:1 1 auto">
-<div class="term-body"><div><span class="p">$ </span>jump list nw prod
-<span class="k">Northwind Rental (nw)</span>
-  nw-web-prod       Web       prod  <span class="k">www@10.20.8.21</span>
-  nw-gateway-prod   Gateway   prod  <span class="k">deploy@gw.northwind.example</span>
-  nw-database-prod  Database  prod  <span class="k">deploy@10.20.8.30</span>
+<section id="install" class="cta" aria-labelledby="hb-install" style="background: var(--fill); color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: clamp(72px, 9.5cqi, 120px) clamp(20px, 5cqi, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(36px, 5.6cqi, 72px)">
 
-<span class="p">$ </span>jump explain nw gateway acc
-Best match: nw-gateway-acc  <span class="k">Northwind Rental / Gateway / Acceptance</span>
-  nw       <span class="k">short code · exact</span>
-  gateway  <span class="k">role · exact</span>
-  acc      <span class="k">env code · exact</span>
-  <span class="ok">✓ connects directly to nw-gateway-acc</span>
+<div class="rv" style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 id="hb-install" style="margin: 0; font-size: clamp(34px, 5.4cqi, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance">Yours in about a minute.</h2>
+<p style="margin: 0; max-width: 30em; font-size: clamp(17px, 1.6cqi, 19px); color: #FFFFFF; text-wrap: pretty">There’s no signed download yet, so for now you build Jump SSH yourself. Three lines in a terminal.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a class="btn" href="https://github.com/denniseilander/jump-ssh" style="display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 52px; padding: 0 26px; border-radius: 12px; background: #FFFFFF; color: #0A57BE; font-size: 17px; font-weight: 600">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"></path><path d="M12.2 3.8L3.8 12.2"></path></svg></a>
+</div>
+</div>
 
-<span class="p">$ </span>jump ping nw web acc
-<span class="err">✗</span> nw-web-acc → gw.acc.northwind.example:22 <span class="k">(first hop nw-gateway-acc)</span>
-  <span class="warn">hint: check VPN or firewall rules</span>
+<div class="rv d1" style="flex: 1.3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div class="term" style="border-radius: 14px; overflow: hidden; background: #0B0C0F; box-shadow: 0 24px 60px rgba(4,20,50,.35)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 0 20px; border-bottom: 1px solid #26272C">
+<span style="font-family: var(--mono); font-size: 12.5px; color: #A9ADB8">Terminal</span>
+<button type="button" class="copy" id="copy" style="display: inline-flex; align-items: center; justify-content: center; min-width: 76px; height: 44px; padding: 0 8px; border: 0; background: transparent; cursor: pointer"><span aria-live="polite" style="display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 7px; background: #33353B; color: #F2F3F5; font-size: 13px; font-weight: 600">Copy</span></button>
+</div>
+<div role="region" aria-label="Install commands" tabindex="0" style="overflow-x: auto">
+<div style="min-width: max-content; padding: 18px 20px; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; white-space: nowrap; color: #F2F3F5">
+<div>xcode-select --install</div>
+<div>git clone https://github.com/denniseilander/jump-ssh.git &amp;&amp; cd jump-ssh</div>
+<div>make install &amp;&amp; make cli</div>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; color: #FFFFFF">Requires macOS 15. Free, and MIT licensed.</p>
+</div>
 
-<span class="p">$ </span>jump tunnel nw database prod
-<span class="ok">→</span> Postgres  <span class="k">localhost:5433</span>
-  <span class="k">via nw-database-prod · Ctrl-C stops</span></div></div>
-</div>
-</div>
-</div>
-</div>
-</section>
-
-<section aria-labelledby="h-gallery" class="band">
-<div class="wrap section">
-<h2 id="h-gallery" style="margin-bottom:clamp(32px,4cqi,48px)">A closer look.</h2>
-<div class="gallery">
-<figure>
-<div class="shot"><img src="assets/clients-light.webp" width="2000" height="1257" loading="lazy" alt="The Clients and Projects list: Northwind Rental, Fjord Energy, Internal Tools and Bluebird Studio, each with its short code, type, number of connections, environments and when it was last used."></div>
-<figcaption><strong>Clients &amp; Projects</strong><span>Every client and internal project, with its short code and the environments it runs in.</span></figcaption>
-</figure>
-<figure>
-<div class="shot"><img src="assets/tunnels-light.webp" width="2000" height="1257" loading="lazy" alt="The Tunnels page: port forwards and SOCKS proxies grouped by client and connection, such as Postgres on localhost:5433 via nw-database-prod, each with a Start button."></div>
-<figcaption><strong>Tunnels</strong><span>Port forwards and SOCKS proxies, grouped by client. Stored on your Mac only and bound to 127.0.0.1.</span></figcaption>
-</figure>
-<figure>
-<div class="shot"><img src="assets/history-light.webp" width="2000" height="1257" loading="lazy" alt="The History view: recent connections grouped by day, each with its client, role, environment and host alias, and a Connect button to open it again."></div>
-<figcaption><strong>History</strong><span>Kept on your Mac for 90 days and never sent anywhere. One click reconnects.</span></figcaption>
-</figure>
-<figure>
-<div class="shot"><img src="assets/tags-light.webp" width="2000" height="1257" loading="lazy" alt="The Tags view: tags such as web, gateway, bastion and database, each with its search aliases, a description and the number of connections that use it."></div>
-<figcaption><strong>Tags</strong><span>Tag names and their aliases are matched by search, so <code>gw</code> finds every gateway.</span></figcaption>
-</figure>
-</div>
-</div>
-</section>
-
-<section id="install" aria-labelledby="h-install" class="wrap section">
-<div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
-<h2 id="h-install">Build it in about a minute.</h2>
-<p style="margin:0;text-wrap:pretty" class="muted">There’s no signed download yet, so for now you build Jump SSH yourself. Three lines in a terminal, and it takes about a minute.</p>
-<div class="term" style="margin-top:12px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 0 20px;border-bottom:1px solid #2A2B30">
-<span style="font-family:var(--mono);font-size:12.5px;color:#A9ADB8">Terminal</span>
-<button type="button" class="copy" id="copy"><span aria-live="polite">Copy</span></button>
-</div>
-<div class="term-body" role="region" aria-label="Install commands" tabindex="0"><div id="install-commands" style="color:#F2F3F5">xcode-select --install
-git clone https://github.com/denniseilander/jump-ssh.git &amp;&amp; cd jump-ssh
-make install &amp;&amp; make cli</div></div>
-</div>
-<p style="margin:4px 0 0;font-size:15px;color:var(--faint)">Requires macOS 15. Free, and MIT licensed. Update later with <code>git pull &amp;&amp; make install</code>.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
-<a class="btn btn-primary" href="https://github.com/denniseilander/jump-ssh">View on GitHub<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10"/><path d="M12.2 3.8L3.8 12.2"/></svg></a>
-</div>
 </div>
 </section>
 
 </main>
 
-<footer style="border-top:1px solid var(--line)">
-<div class="wrap" style="padding-top:28px;padding-bottom:36px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;font-size:15px" >
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px" class="muted">
-<div style="display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;color:var(--text)">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="var(--fill)"/><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="7.4" r="2.2" fill="#fff"/></svg>
+<footer>
+<div style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 28px clamp(20px, 5cqi, 40px) 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; font-size: 15px; color: var(--muted)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; color: var(--text)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" style="fill: var(--fill)"></rect><path d="M5.6 13.2l2.6 2.5-2.6 2.5M10.6 16.2c3.4-.7 4.4-5.6 6.6-7.6" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="17.6" cy="7.4" r="2.2" fill="#FFFFFF"></circle></svg>
 <span>Jump SSH</span>
 </div>
 <span>Made by Dennis Eilander</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px">
-<a href="https://github.com/denniseilander/jump-ssh" style="display:inline-flex;align-items:center;min-height:44px">GitHub</a>
-<a href="https://github.com/denniseilander/jump-ssh/blob/main/LICENSE" style="display:inline-flex;align-items:center;min-height:44px">MIT License</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px">
+<a href="https://github.com/denniseilander/jump-ssh" style="display: inline-flex; align-items: center; min-height: 44px">GitHub</a>
+<a href="https://github.com/denniseilander/jump-ssh/blob/main/LICENSE" style="display: inline-flex; align-items: center; min-height: 44px">MIT License</a>
 </div>
 </div>
 </footer>
 
+</div>
+
 <script>
-document.getElementById('copy').addEventListener('click', function () {
-  var label = this.querySelector('span');
-  var text = document.getElementById('install-commands').textContent;
-  navigator.clipboard.writeText(text).then(function () {
-    label.textContent = 'Copied';
-    setTimeout(function () { label.textContent = 'Copy'; }, 1800);
-  }, function () {
-    label.textContent = 'Select and copy';
+(function () {
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px 60px 0px' });
+    document.querySelectorAll('.jb .rv').forEach(function (node) { io.observe(node); });
+  }
+
+  var order = ['grid', 'clients', 'history', 'tags'];
+  var tabs = document.querySelector('.jb .tabs');
+  var current = 'grid';
+  function show(tab) {
+    current = tab;
+    tabs.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === tab ? 'true' : 'false'); });
+    document.querySelectorAll('.jb .shots > .shot').forEach(function (el, i) { el.classList.toggle('on', order[i] === tab); });
+    document.querySelectorAll('.jb .cap').forEach(function (el, i) { el.classList.toggle('on', order[i] === tab); });
+  }
+  var timer = calm ? null : setInterval(function () { show(order[(order.indexOf(current) + 1) % order.length]); }, 5000);
+  if (calm) tabs.classList.remove('auto');
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    clearInterval(timer);
+    tabs.classList.remove('auto');
+    show(b.dataset.tab);
   });
-});
+
+  var box = document.querySelector('.jb .sshbox');
+  box.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var plain = b.dataset.mode === 'plain';
+      box.classList.toggle('plain', plain);
+      box.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  var copy = document.getElementById('copy');
+  copy.addEventListener('click', function () {
+    var label = copy.querySelector('span');
+    var text = 'xcode-select --install\ngit clone https://github.com/denniseilander/jump-ssh.git && cd jump-ssh\nmake install && make cli';
+    navigator.clipboard.writeText(text).then(function () {
+      label.textContent = 'Copied';
+      setTimeout(function () { label.textContent = 'Copy'; }, 1800);
+    }, function () {});
+  });
+})();
 </script>
 </body>
 </html>
